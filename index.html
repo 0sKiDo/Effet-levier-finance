@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'Effet de Levier Financier — Oscar Inc.</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#f5f4f0;color:#1c1c1a;min-height:100vh;padding:2rem 1rem}
+:root{
+  --blue:#185FA5;--blue-lt:#ddeaf8;--blue-md:#378ADD;
+  --amber:#854F0B;--amber-lt:#FAEEDA;--amber-md:#EF9F27;
+  --green:#3B6D11;--green-lt:#EAF3DE;--green-md:#639922;
+  --red:#A32D2D;--red-lt:#FCEBEB;--red-md:#E24B4A;
+  --gray:#5F5E5A;--gray-lt:#F1EFE8;
+  --border:rgba(0,0,0,0.09);
+  --card:#ffffff;
+  --radius:14px
+}
+.wrap{max-width:880px;margin:0 auto}
+
+/* HEADER */
+.hdr{text-align:center;margin-bottom:2.5rem}
+.hdr-eyebrow{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);background:var(--blue-lt);padding:4px 14px;border-radius:20px;margin-bottom:.75rem}
+.hdr h1{font-size:2.1rem;font-weight:800;line-height:1.2;color:#1c1c1a}
+.hdr p{color:var(--gray);font-size:.95rem;margin-top:.5rem}
+
+/* SLIDER PANEL */
+.sliders-card{background:var(--card);border:0.5px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.75rem}
+.sliders-card h2{font-size:.85rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gray);margin-bottom:1.25rem}
+.sliders-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem 2rem}
+.sl-row{display:flex;flex-direction:column;gap:6px}
+.sl-top{display:flex;justify-content:space-between;align-items:baseline}
+.sl-name{font-size:13px;color:var(--gray)}
+.sl-val{font-size:15px;font-weight:700;color:#1c1c1a}
+input[type=range]{width:100%;height:4px;accent-color:var(--blue-md);cursor:pointer}
+
+/* SCENARIO GRID */
+.scenarios{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.75rem}
+.sc-card{background:var(--card);border:0.5px solid var(--border);border-radius:var(--radius);padding:1.4rem;position:relative;transition:border-color .2s}
+.sc-card.active{border:2px solid var(--blue-md)}
+.sc-badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 12px;border-radius:20px;margin-bottom:.9rem}
+.badge-ref{background:var(--gray-lt);color:var(--gray)}
+.badge-lev{background:var(--blue-lt);color:var(--blue)}
+.sc-title{font-size:1rem;font-weight:700;margin-bottom:1.1rem;line-height:1.3}
+
+.fin-bar{height:10px;border-radius:5px;overflow:hidden;display:flex;margin-bottom:.6rem}
+.fin-kp{background:var(--blue-md);transition:width .3s}
+.fin-debt{background:var(--amber-md);transition:width .3s}
+.fin-legend{display:flex;gap:.9rem;font-size:12px;color:var(--gray);margin-bottom:1.1rem;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:3px}
+
+.divider{height:0.5px;background:var(--border);margin:0 0 .9rem}
+.calc-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:13px}
+.cr-label{color:var(--gray)}
+.cr-val{font-weight:600}
+.cr-neg{color:var(--red-md)}
+.hl-row{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:8px;margin:5px -4px;font-size:13px}
+.hl-green{background:var(--green-lt)}
+.hl-green .cr-label{color:var(--green);font-weight:600}
+.hl-green .cr-val{color:var(--green);font-size:15px;font-weight:700}
+.hl-blue{background:var(--blue-lt);margin-top:5px}
+.hl-blue .cr-label{color:var(--blue);font-weight:600}
+.hl-blue .cr-val{color:var(--blue);font-size:17px;font-weight:800}
+.lev-row{display:flex;justify-content:space-between;align-items:center;padding:5px 10px;border-radius:8px;margin:5px -4px;font-size:12.5px;transition:background .3s}
+
+/* CHART */
+.chart-card{background:var(--card);border:0.5px solid var(--border);border-radius:var(--radius);padding:1.4rem;margin-bottom:1.75rem}
+.chart-card h2{font-size:.85rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gray);margin-bottom:.5rem}
+.chart-card p{font-size:12px;color:var(--gray);margin-bottom:1rem}
+.chart-legend{display:flex;gap:1.25rem;font-size:12px;color:var(--gray);margin-bottom:1rem;flex-wrap:wrap}
+.leg-item{display:flex;align-items:center;gap:5px}
+.leg-line{width:20px;height:2px;border-radius:2px;flex-shrink:0}
+.chart-wrap{position:relative;width:100%;height:260px}
+
+/* CONCLUSION */
+.concl{background:var(--blue-lt);border:0.5px solid rgba(56,138,221,.2);border-radius:var(--radius);padding:1.5rem}
+.concl-head{display:flex;align-items:center;gap:8px;margin-bottom:.6rem}
+.concl-head h2{font-size:1rem;font-weight:700;color:var(--blue)}
+.concl-intro{font-size:13.5px;color:#1a4a7a;line-height:1.65;margin-bottom:1.1rem}
+.concl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin-bottom:1rem}
+.concl-item{background:white;border-radius:10px;padding:.9rem}
+.ci-icon{font-size:18px;margin-bottom:6px}
+.ci-title{font-size:13px;font-weight:700;color:#1c1c1a;margin-bottom:4px}
+.ci-desc{font-size:12px;color:var(--gray);line-height:1.55}
+.alert-box{border-radius:10px;padding:.75rem 1rem;font-size:13px;line-height:1.5;transition:background .3s,color .3s}
+
+@media(max-width:580px){
+  .scenarios,.sliders-grid,.concl-grid{grid-template-columns:1fr}
+  .hdr h1{font-size:1.6rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hdr">
+    <div class="hdr-eyebrow">Finance d'entreprise</div>
+    <h1>L'Effet de Levier Financier</h1>
+    <p>Comment la dette peut amplifier — ou réduire — le retour pour l'actionnaire</p>
+  </div>
+
+  <!-- SLIDERS -->
+  <div class="sliders-card">
+    <h2>⚙ Paramètres du projet</h2>
+    <div class="sliders-grid">
+      <div class="sl-row">
+        <div class="sl-top"><span class="sl-name">Investissement total</span><span class="sl-val" id="v-invest">1 000 €</span></div>
+        <input type="range" id="s-invest" min="100" max="10000" step="100" value="1000">
+      </div>
+      <div class="sl-row">
+        <div class="sl-top"><span class="sl-name">Rentabilité du projet</span><span class="sl-val" id="v-return" style="color:var(--green)">10 %</span></div>
+        <input type="range" id="s-return" min="1" max="30" step="1" value="10">
+      </div>
+      <div class="sl-row">
+        <div class="sl-top"><span class="sl-name">Part Capitaux Propres (KP)</span><span class="sl-val" id="v-kp" style="color:var(--blue)">50 %</span></div>
+        <input type="range" id="s-kp" min="10" max="100" step="5" value="50">
+      </div>
+      <div class="sl-row">
+        <div class="sl-top"><span class="sl-name">Coût de la dette</span><span class="sl-val" id="v-dcost" style="color:var(--amber)">5 %</span></div>
+        <input type="range" id="s-dcost" min="1" max="25" step="1" value="5">
+      </div>
+      <div class="sl-row" style="grid-column:1/-1;border-top:0.5px solid rgba(0,0,0,0.07);padding-top:1rem;margin-top:.25rem">
+        <div class="sl-top"><span class="sl-name">⏱ Horizon temporel <span style="font-size:11px;opacity:.6">(pour le graphique ci-dessous)</span></span><span class="sl-val" id="v-years" style="color:var(--gray)">10 ans</span></div>
+        <input type="range" id="s-years" min="1" max="30" step="1" value="10">
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENARIOS -->
+  <div class="scenarios">
+
+    <!-- S1: 100% KP -->
+    <div class="sc-card">
+      <span class="sc-badge badge-ref">Référence · Sans levier</span>
+      <div class="sc-title">Scénario 1<br>100 % Capitaux Propres</div>
+      <div class="fin-bar"><div class="fin-kp" style="width:100%"></div></div>
+      <div class="fin-legend">
+        <span><span class="dot" style="background:var(--blue-md)"></span>KP : <strong id="s1-kp">1 000 €</strong></span>
+        <span style="opacity:.35">|</span>
+        <span style="opacity:.45">Dette : 0 €</span>
+      </div>
+      <div class="divider"></div>
+      <div class="calc-row"><span class="cr-label">Valeur créée (projet)</span><span class="cr-val" id="s1-proj">+100 €</span></div>
+      <div class="calc-row"><span class="cr-label">Intérêts payés</span><span class="cr-val">0 €</span></div>
+      <div class="hl-row hl-green">
+        <span class="cr-label">💰 Valeur actionnaire</span>
+        <span class="cr-val" id="s1-sh">100 €</span>
+      </div>
+      <div class="hl-row hl-blue">
+        <span class="cr-label">🎯 ROE</span>
+        <span class="cr-val" id="s1-roe">10,0 %</span>
+      </div>
+    </div>
+
+    <!-- S2: Mixed -->
+    <div class="sc-card active">
+      <span class="sc-badge badge-lev">Avec effet de levier</span>
+      <div class="sc-title">Scénario 2<br><span id="s2-kpn">50</span> % KP / <span id="s2-dn">50</span> % Dette</div>
+      <div class="fin-bar" id="s2-bar">
+        <div class="fin-kp" style="width:50%"></div>
+        <div class="fin-debt" style="width:50%"></div>
+      </div>
+      <div class="fin-legend">
+        <span><span class="dot" style="background:var(--blue-md)"></span>KP : <strong id="s2-kp">500 €</strong></span>
+        <span><span class="dot" style="background:var(--amber-md)"></span>Dette : <strong id="s2-d">500 €</strong></span>
+      </div>
+      <div class="divider"></div>
+      <div class="calc-row"><span class="cr-label">Valeur créée (projet)</span><span class="cr-val" id="s2-proj">+100 €</span></div>
+      <div class="calc-row"><span class="cr-label">Intérêts payés (<span id="s2-ir">5</span>%)</span><span class="cr-val cr-neg" id="s2-int">–25 €</span></div>
+      <div class="hl-row hl-green">
+        <span class="cr-label">💰 Valeur actionnaire</span>
+        <span class="cr-val" id="s2-sh">75 €</span>
+      </div>
+      <div class="hl-row hl-blue">
+        <span class="cr-label">🎯 ROE</span>
+        <span class="cr-val" id="s2-roe">15,0 %</span>
+      </div>
+      <div class="lev-row" id="lev-row">
+        <span id="lev-label" style="font-weight:600;font-size:12px">⚡ Effet de levier</span>
+        <span id="lev-val" style="font-weight:800;font-size:14px">+5,0 pts</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CHART -->
+  <div class="chart-card">
+    <h2>📈 ROE selon le niveau d'endettement</h2>
+    <p>Pour les paramètres actuels, voici comment évolue le retour sur capitaux propres selon la part de dette utilisée</p>
+    <div class="chart-legend">
+      <span class="leg-item"><span class="leg-line" style="background:var(--blue-md)"></span>ROE (retour sur KP)</span>
+      <span class="leg-item"><span class="leg-line" style="background:var(--green-md);border-top:2px dashed var(--green-md);height:0"></span>Rentabilité projet</span>
+      <span class="leg-item"><span class="leg-line" style="border-top:2px dashed var(--red-md);height:0"></span>Coût de la dette</span>
+      <span class="leg-item"><span style="width:10px;height:10px;border-radius:50%;background:var(--blue-md);display:inline-block"></span>Position actuelle</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="lvChart" role="img" aria-label="Graphique ROE en fonction du niveau d'endettement">Graphique de l'effet de levier financier</canvas>
+    </div>
+  </div>
+
+  <!-- TEMPORAL CHART -->
+  <div class="chart-card">
+    <h2>⏱ Évolution sur la durée — valeurs composées</h2>
+    <p>Décomposition année par année entre ce qui revient aux porteurs de dette (intérêts composés) et ce qui reste aux actionnaires</p>
+    <div class="chart-legend">
+      <span class="leg-item"><span style="width:16px;height:10px;border-radius:2px;background:rgba(239,159,39,0.3);border:1.5px solid #EF9F27;display:inline-block;flex-shrink:0"></span>Part porteurs de dette</span>
+      <span class="leg-item"><span style="width:16px;height:10px;border-radius:2px;background:rgba(55,138,221,0.2);border:1.5px solid #378ADD;display:inline-block;flex-shrink:0"></span>Part actionnaires (KP)</span>
+    </div>
+    <div class="chart-wrap" style="height:300px">
+      <canvas id="dynChart" role="img" aria-label="Décomposition de la valeur du projet entre dette et KP sur plusieurs années">Graphique d'évolution temporelle</canvas>
+    </div>
+    <div id="dyn-stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-top:1rem"></div>
+  </div>
+
+  <!-- CONCLUSION -->
+  <div class="concl">
+    <div class="concl-head"><h2>🔑 L'essentiel à retenir</h2></div>
+    <p class="concl-intro">
+      L'effet de levier permet à Oscar R. d'investir plus que ses seuls capitaux en empruntant — et d'augmenter son retour sur investissement si le projet rapporte plus que le coût de la dette. Mais ce qui amplifie les gains amplifie aussi les pertes.
+    </p>
+    <div class="concl-grid">
+      <div class="concl-item">
+        <div class="ci-icon">✅</div>
+        <div class="ci-title">Levier positif</div>
+        <div class="ci-desc">Rentabilité projet &gt; coût de la dette → chaque euro de dette supplémentaire augmente le ROE de l'actionnaire.</div>
+      </div>
+      <div class="concl-item">
+        <div class="ci-icon">❌</div>
+        <div class="ci-title">Levier négatif</div>
+        <div class="ci-desc">Rentabilité projet &lt; coût de la dette → la dette détruit de la valeur. Mieux vaut financer en KP.</div>
+      </div>
+      <div class="concl-item">
+        <div class="ci-icon">⚖️</div>
+        <div class="ci-title">Risque accru</div>
+        <div class="ci-desc">Les intérêts sont fixes, pas les revenus. En cas de retournement, l'actionnaire absorbe toute la perte.</div>
+      </div>
+    </div>
+    <div class="alert-box" id="alert-box">...</div>
+  </div>
+
+</div>
+
+<script>
+const sInvest=document.getElementById('s-invest'),
+      sReturn=document.getElementById('s-return'),
+      sKP=document.getElementById('s-kp'),
+      sDcost=document.getElementById('s-dcost'),
+      sYears=document.getElementById('s-years');
+
+function fmtE(n){return n.toLocaleString('fr-FR',{maximumFractionDigits:0})+'\u202f€'}
+function fmtP(n){return n.toFixed(1).replace('.',',')+'\u202f%'}
+function fmtPts(n){return(n>=0?'+':'')+n.toFixed(1).replace('.',',')+' pts'}
+
+let chart=null;
+let chart2=null;
+
+function buildDynData(invest,projRate,kpPct,debtCost,years){
+  const D=invest*(1-kpPct);
+  const labels=[],debtVals=[],totalVals=[];
+  for(let t=0;t<=years;t++){
+    labels.push(t===0?'Départ':'An '+t);
+    debtVals.push(+(D*Math.pow(1+debtCost,t)).toFixed(2));
+    totalVals.push(+(invest*Math.pow(1+projRate,t)).toFixed(2));
+  }
+  return{labels,debtVals,totalVals,D};
+}
+
+function updateDynChart(invest,projRate,kpPct,debtCost,years){
+  const {labels,debtVals,totalVals,D}=buildDynData(invest,projRate,kpPct,debtCost,years);
+  const kp=invest*kpPct;
+  const finalTotal=totalVals[years];
+  const finalDebt=debtVals[years];
+  const finalEquity=finalTotal-finalDebt;
+  const isPos=finalEquity>=0;
+
+  document.getElementById('dyn-stats').innerHTML=`
+    <div style="background:var(--gray-lt);border-radius:10px;padding:.75rem 1rem">
+      <div style="font-size:11px;color:var(--gray);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Valeur totale du projet</div>
+      <div style="font-size:18px;font-weight:800;color:#1c1c1a">${fmtE(finalTotal)}</div>
+      <div style="font-size:11px;color:var(--gray);margin-top:3px">après ${years} an${years>1?'s':''} · vs ${fmtE(invest)} investis</div>
+    </div>
+    <div style="background:var(--amber-lt);border-radius:10px;padding:.75rem 1rem">
+      <div style="font-size:11px;color:var(--amber);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Part porteurs de dette</div>
+      <div style="font-size:18px;font-weight:800;color:var(--amber)">${fmtE(finalDebt)}</div>
+      <div style="font-size:11px;color:var(--amber);margin-top:3px">dont ${fmtE(+(finalDebt-D).toFixed(0))} d'intérêts cumulés</div>
+    </div>
+    <div style="background:${isPos?'var(--blue-lt)':'var(--red-lt)'};border-radius:10px;padding:.75rem 1rem">
+      <div style="font-size:11px;color:${isPos?'var(--blue)':'var(--red)'};margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Part actionnaires (KP)</div>
+      <div style="font-size:18px;font-weight:800;color:${isPos?'var(--blue)':'var(--red)'}">${fmtE(finalEquity)}</div>
+      <div style="font-size:11px;color:${isPos?'var(--blue)':'var(--red)'};margin-top:3px">ROE total cumulé : ${fmtP(kp>0?(finalEquity/kp-1)*100:0)}</div>
+    </div>`;
+
+  if(!chart2){
+    chart2=new Chart(document.getElementById('dynChart'),{
+      type:'line',
+      data:{
+        labels,
+        datasets:[
+          {
+            label:'Part porteurs de dette',
+            data:debtVals,
+            borderColor:'#EF9F27',
+            backgroundColor:'rgba(239,159,39,0.28)',
+            fill:'origin',
+            tension:.35,
+            borderWidth:2,
+            pointRadius:2,
+            pointHoverRadius:5
+          },
+          {
+            label:'Valeur totale projet',
+            data:totalVals,
+            borderColor:'#378ADD',
+            backgroundColor:'rgba(55,138,221,0.18)',
+            fill:'-1',
+            tension:.35,
+            borderWidth:2.5,
+            pointRadius:2,
+            pointHoverRadius:5
+          }
+        ]
+      },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        interaction:{mode:'index',intersect:false},
+        plugins:{
+          legend:{display:false},
+          tooltip:{
+            callbacks:{
+              title:items=>'An '+items[0].dataIndex,
+              label:ctx=>{
+                const t=ctx.dataIndex;
+                if(ctx.dataset.label==='Part porteurs de dette'){
+                  const intCum=+(debtVals[t]-D).toFixed(0);
+                  return `Porteurs de dette : ${fmtE(debtVals[t])} (dont ${fmtE(intCum)} d'intérêts)`;
+                }
+                const eq=+(totalVals[t]-debtVals[t]).toFixed(0);
+                return `Actionnaires (KP) : ${fmtE(eq)} · Total projet : ${fmtE(totalVals[t])}`;
+              }
+            }
+          }
+        },
+        scales:{
+          x:{
+            title:{display:true,text:'Années',font:{size:11},color:'#888'},
+            grid:{color:'rgba(0,0,0,0.04)'},
+            ticks:{color:'#888',font:{size:11},maxTicksLimit:15}
+          },
+          y:{
+            title:{display:true,text:'Valeur (€)',font:{size:11},color:'#888'},
+            grid:{color:'rgba(0,0,0,0.04)'},
+            ticks:{color:'#888',font:{size:11},callback:v=>{
+              if(v>=1000000)return (v/1000000).toFixed(1)+'M €';
+              if(v>=1000)return (v/1000).toFixed(0)+'k €';
+              return v+'€';
+            }}
+          }
+        }
+      }
+    });
+  } else {
+    chart2.data.labels=labels;
+    chart2.data.datasets[0].data=debtVals;
+    chart2.data.datasets[1].data=totalVals;
+    chart2.update('none');
+  }
+}
+
+function calcROE(debtRatio,projRate,debtCost){
+  if(debtRatio>=1)return null;
+  const kp=1-debtRatio;
+  return((projRate-debtRatio*debtCost)/kp)*100;
+}
+
+function buildChartData(projRate,debtCost){
+  const labels=[],roe=[],proj=[],dc=[];
+  for(let d=0;d<=90;d+=5){
+    labels.push(d+'%');
+    const r=calcROE(d/100,projRate,debtCost);
+    roe.push(r!==null?+r.toFixed(2):null);
+    proj.push(+(projRate*100).toFixed(2));
+    dc.push(+(debtCost*100).toFixed(2));
+  }
+  return{labels,roe,proj,dc};
+}
+
+function update(){
+  const invest=+sInvest.value;
+  const projRate=+sReturn.value/100;
+  const kpPct=+sKP.value/100;
+  const debtCost=+sDcost.value/100;
+  const debtPct=1-kpPct;
+
+  document.getElementById('v-invest').textContent=fmtE(invest);
+  document.getElementById('v-return').textContent=fmtP(projRate*100);
+  document.getElementById('v-kp').textContent=fmtP(kpPct*100);
+  document.getElementById('v-dcost').textContent=fmtP(debtCost*100);
+  const years=+sYears.value;
+  document.getElementById('v-years').textContent=years+' an'+(years>1?'s':'');
+
+  // S1
+  const s1Proj=invest*projRate;
+  document.getElementById('s1-kp').textContent=fmtE(invest);
+  document.getElementById('s1-proj').textContent='+'+fmtE(s1Proj);
+  document.getElementById('s1-sh').textContent=fmtE(s1Proj);
+  document.getElementById('s1-roe').textContent=fmtP(projRate*100);
+
+  // S2
+  const s2Kp=invest*kpPct;
+  const s2D=invest*debtPct;
+  const s2Proj=invest*projRate;
+  const s2Int=s2D*debtCost;
+  const s2Sh=s2Proj-s2Int;
+  const s2ROE=s2Sh/s2Kp*100;
+  const lev=s2ROE-projRate*100;
+
+  document.getElementById('s2-kpn').textContent=Math.round(kpPct*100);
+  document.getElementById('s2-dn').textContent=Math.round(debtPct*100);
+  document.getElementById('s2-kp').textContent=fmtE(s2Kp);
+  document.getElementById('s2-d').textContent=fmtE(s2D);
+  document.getElementById('s2-proj').textContent='+'+fmtE(s2Proj);
+  document.getElementById('s2-ir').textContent=Math.round(debtCost*100);
+  document.getElementById('s2-int').textContent='\u2013'+fmtE(s2Int);
+  document.getElementById('s2-sh').textContent=fmtE(s2Sh);
+  document.getElementById('s2-roe').textContent=fmtP(s2ROE);
+
+  // Leverage pill
+  const lr=document.getElementById('lev-row'),
+        lv=document.getElementById('lev-val'),
+        ll=document.getElementById('lev-label');
+  lv.textContent=fmtPts(lev);
+  if(lev>0.05){lr.style.background='var(--green-lt)';lv.style.color='var(--green)';ll.style.color='var(--green)';}
+  else if(lev<-0.05){lr.style.background='var(--red-lt)';lv.style.color='var(--red)';ll.style.color='var(--red)';}
+  else{lr.style.background='var(--gray-lt)';lv.style.color='var(--gray)';ll.style.color='var(--gray)';}
+
+  // Financing bar S2
+  document.getElementById('s2-bar').innerHTML=
+    `<div class="fin-kp" style="width:${kpPct*100}%"></div><div class="fin-debt" style="width:${debtPct*100}%"></div>`;
+
+  // Alert
+  const ab=document.getElementById('alert-box');
+  const pp=Math.round(projRate*100),dp=Math.round(debtCost*100);
+  if(projRate>debtCost){
+    ab.style.background='var(--green-lt)';ab.style.color='var(--green)';
+    ab.innerHTML=`✅ Rentabilité projet (${pp}%) &gt; coût de la dette (${dp}%) → <strong>effet de levier positif</strong> : la dette amplifie les gains de l'actionnaire.`;
+  } else if(projRate<debtCost){
+    ab.style.background='var(--red-lt)';ab.style.color='var(--red)';
+    ab.innerHTML=`⚠️ Rentabilité projet (${pp}%) &lt; coût de la dette (${dp}%) → <strong>effet de levier négatif</strong> : chaque euro emprunté détruit de la valeur.`;
+  } else {
+    ab.style.background='var(--gray-lt)';ab.style.color='var(--gray)';
+    ab.innerHTML=`⚖️ Rentabilité projet (${pp}%) = coût de la dette (${dp}%) → effet de levier nul : la dette n'apporte rien.`;
+  }
+
+  // Chart
+  const {labels,roe,proj,dc}=buildChartData(projRate,debtCost);
+  const debtPctIdx=Math.round(debtPct*100/5);
+  const curROE=roe[debtPctIdx];
+  const spotData=new Array(labels.length).fill(null);
+  spotData[debtPctIdx]=curROE;
+
+  if(!chart){
+    chart=new Chart(document.getElementById('lvChart'),{
+      type:'line',
+      data:{
+        labels,
+        datasets:[
+          {label:'ROE',data:roe,borderColor:'#378ADD',backgroundColor:'rgba(55,138,221,0.07)',fill:true,tension:.35,borderWidth:2.5,pointRadius:2,pointHoverRadius:5},
+          {label:'Rentabilité projet',data:proj,borderColor:'#639922',borderDash:[6,4],fill:false,tension:0,borderWidth:2,pointRadius:0},
+          {label:'Coût de la dette',data:dc,borderColor:'#E24B4A',borderDash:[3,3],fill:false,tension:0,borderWidth:2,pointRadius:0},
+          {label:'Position actuelle',data:spotData,borderColor:'transparent',backgroundColor:'#185FA5',pointRadius:7,pointHoverRadius:9,type:'scatter',showLine:false}
+        ]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{
+          legend:{display:false},
+          tooltip:{
+            callbacks:{
+              label:ctx=>{
+                if(ctx.dataset.label==='Position actuelle')return `Position actuelle : ${ctx.raw!==null?ctx.raw.toFixed(1):'N/A'} %`;
+                return ctx.dataset.label+' : '+(ctx.raw!==null?ctx.raw.toFixed(1)+' %':'N/A');
+              }
+            }
+          }
+        },
+        scales:{
+          x:{title:{display:true,text:'Part de dette dans le financement',font:{size:11},color:'#888'},grid:{color:'rgba(0,0,0,0.04)'},ticks:{color:'#888',font:{size:11}}},
+          y:{title:{display:true,text:'Rendement (%)',font:{size:11},color:'#888'},grid:{color:'rgba(0,0,0,0.04)'},ticks:{color:'#888',font:{size:11},callback:v=>v.toFixed(0)+' %'}}
+        }
+      }
+    });
+  } else {
+    chart.data.labels=labels;
+    chart.data.datasets[0].data=roe;
+    chart.data.datasets[1].data=proj;
+    chart.data.datasets[2].data=dc;
+    chart.data.datasets[3].data=spotData;
+    chart.update('none');
+  }
+
+  updateDynChart(invest,projRate,kpPct,debtCost,years);
+}
+
+[sInvest,sReturn,sKP,sDcost,sYears].forEach(s=>s.addEventListener('input',update));
+update();
+</script>
+</body>
+</html>
